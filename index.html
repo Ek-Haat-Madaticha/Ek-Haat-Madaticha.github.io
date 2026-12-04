@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#164f3a">
+<meta name="theme-color" content="#17643d">
+<link rel="icon" type="image/png" href="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png">
 <meta name="description" content="एक हात मदतीचा — माणुसकीचा हात, मदतीची साथ! गरजू व्यक्ती आणि कुटुंबांना मदतीचा आधार देणारी सामाजिक मदत चळवळ.">
 <title>एक हात मदतीचा</title>
 <style>
-:root{--green:#164f3a;--green2:#216b4d;--ink:#26352d;--muted:#65736a;--paper:#fffdf8;--soft:#f1f5f0;--line:#e4e9e2;--gold:#efd18e}
+:root{--green:#17643d;--green2:#218b42;--blue:#087bc1;--orange:#f36b12;--red:#e52b27;--ink:#26352d;--muted:#65736a;--paper:#fffdf8;--soft:#f3f7f0;--line:#e4e9e2;--gold:#f2d66d}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:86px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari","Nirmala UI",sans-serif;line-height:1.75}
@@ -15,16 +16,16 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-ap
 header{position:sticky;top:0;z-index:5;background:#fffdf8f2;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
 .top{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--green)}
-.symbol{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:23px}
+.brandLogo{width:58px;height:58px;object-fit:contain;border-radius:50%;background:white;flex:0 0 auto;box-shadow:0 2px 10px #163f2b18}.symbol{display:none}
 .brand strong{display:block;font-size:18px;line-height:1.3}.brand small{display:block;color:var(--muted);font-size:12px}
 nav{display:flex;gap:18px;flex-wrap:wrap}nav a{font-size:14px;text-decoration:none;color:#43564a}nav a:hover{color:var(--green2)}
-.hero{background:linear-gradient(125deg,#123f2e,#26724f);color:white;padding:66px 0 70px}
+.hero{background:radial-gradient(circle at 90% 12%,#087bc155,transparent 27%),linear-gradient(125deg,#123f2e,#17643d 68%,#218b42);color:white;padding:66px 0 70px;border-bottom:5px solid transparent;border-image:linear-gradient(90deg,#f36b12,#f2d66d,#218b42,#087bc1) 1}
 .heroInner{max-width:760px}.eyebrow{font-size:13px;color:var(--gold);font-weight:700;letter-spacing:.3px}
 h1{font-size:clamp(36px,6vw,58px);line-height:1.2;margin:12px 0 18px}
 .hero p{font-size:18px;color:#e8f0e9;max-width:650px;margin:0}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
 .btn{display:inline-block;padding:10px 19px;border-radius:28px;text-decoration:none;font-weight:700}
-.primary{background:var(--gold);color:#26352d}.secondary{border:1px solid #ffffff80;color:white}
+.primary{background:var(--gold);color:#26352d;box-shadow:0 3px 10px #00000012}.secondary{border:1px solid #ffffff80;color:white}
 section{padding:52px 0}
 h2{font-size:clamp(25px,4vw,32px);line-height:1.35;color:var(--green);margin:0 0 10px}
 .lead{color:var(--muted);margin:0 0 22px}
@@ -48,7 +49,7 @@ footer strong{color:var(--gold);font-size:18px}.tag{font-weight:700;margin:4px 0
 </head>
 <body>
 <header><div class="wrap top">
-<a class="brand" href="#home"><span class="symbol">🤝</span><span><strong>एक हात मदतीचा</strong><small>माणुसकीचा हात, मदतीची साथ!</small></span></a>
+<a class="brand" href="#home"><img class="brandLogo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png" alt="एक हात मदतीचा अधिकृत लोगो"><span><strong>एक हात मदतीचा</strong><small>माणुसकीचा हात, मदतीची साथ!</small></span></a>
 <nav aria-label="मुख्य मेनू"><a href="#about">आमच्याविषयी</a><a href="#work">मदतकार्य</a><a href="#method">कार्यपद्धती</a><a href="#accounts">पारदर्शकता</a><a href="#contact">संपर्क</a></nav>
 </div></header>
 <main id="home">
