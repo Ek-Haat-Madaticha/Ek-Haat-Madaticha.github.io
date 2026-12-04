@@ -32,7 +32,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 <body>
 <header><div class="wrap top">
 <a class="brand" href="#home"><img class="brandLogo" src="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png" alt="एक हात मदतीचा अधिकृत लोगो"><span><strong>एक हात मदतीचा</strong><small>माणुसकीचा हात, मदतीची साथ!</small></span></a>
-<nav aria-label="मुख्य मेनू"><a href="#about">आमच्याविषयी</a><a href="#work">मदतकार्य</a><a href="#method">कार्यपद्धती</a><a href="#accounts">पारदर्शकता</a><a href="#contact">संपर्क</a><a href="admin.html">Admin Dashboard Login</a></nav>
+<nav id="mainNav" aria-label="मुख्य मेनू"><a href="#about">आमच्याविषयी</a><a href="#work">मदतकार्य</a><a href="#method">कार्यपद्धती</a><a href="#accounts">पारदर्शकता</a><a href="#contact">संपर्क</a><a href="admin.html">Admin Dashboard Login</a></nav>
 </div></header>
 <main id="home">
 <div class="hero"><div class="wrap heroInner">
@@ -72,4 +72,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 <footer><div class="wrap"><strong>एक हात मदतीचा</strong><div class="tag">माणुसकीचा हात, मदतीची साथ!</div>
 <p class="disclaimer">टीप : ही कोणतीही नोंदणीकृत संस्था नसून, काही मित्रांनी समाजातील गरजूंना मदत करण्याच्या उद्देशाने सुरू केलेली एक सामाजिक व निःस्वार्थी मदत चळवळ आहे.</p>
 <div class="copy">© एक हात मदतीचा परिवार</div></div></footer>
+<script type="module">
+try{const [A,F]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]);const cfg={apiKey:"AIzaSyDtTwi2rD6hAoSvG6g-bH-reWo2BuoRWjk",authDomain:"ek-haat-madaticha.firebaseapp.com",projectId:"ek-haat-madaticha",appId:"1:1004293575004:web:1689f263c347f05df17199"};const app=A.initializeApp(cfg,'public-nav');const db=F.getFirestore(app);const snap=await F.getDoc(F.doc(db,'publicUpdates','siteNavigation'));if(snap.exists()&&snap.data().published===true&&Array.isArray(snap.data().items)){const nav=document.getElementById('mainNav');const admin=nav.querySelector('a[href="admin.html"]');nav.querySelectorAll('a:not([href="admin.html"])').forEach(x=>x.remove());snap.data().items.forEach(x=>{if(x&&typeof x.label==='string'&&typeof x.href==='string'){const link=document.createElement('a');link.textContent=x.label;link.href=x.href;nav.insertBefore(link,admin)}})}}catch(e){console.warn('Published menu unavailable; default menu retained.',e)}
+</script>
 </body></html>
