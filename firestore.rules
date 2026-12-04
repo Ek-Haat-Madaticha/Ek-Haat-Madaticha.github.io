@@ -1,33 +1,79 @@
 rules_version = '2';
 service cloud.firestore {
- match /databases/{database}/documents {
-  function signedIn(){return request.auth != null;}
-  function role(){return get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data;}
-  function active(){return signedIn() && role().active == true;}
-  function admin(){return active() && role().role == 'admin';}
-  function member(){return active() && role().role == 'member';}
-  match /userRoles/{uid} {
-   allow read: if signedIn() && (request.auth.uid == uid || admin());
-   allow create, update, delete: if admin();
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/userRoles/$(request.auth.uid));
+    }
+
+    function activeUser() {
+      return hasRole()
+        && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.active == true;
+    }
+
+    function isAdmin() {
+      return activeUser()
+        && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function isMember() {
+      return activeUser()
+        && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'member';
+    }
+
+    match /userRoles/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // Bootstrap the first Admin manually in Firebase Console.
+      // After that, only an active Admin can manage role documents.
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /aidCases/{id} {
+      allow read: if activeUser();
+      allow create: if activeUser()
+        && request.resource.data.keys().hasOnly([
+          'title', 'description', 'status', 'targetAmount', 'createdBy', 'createdAt'
+        ])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.description is string
+        && request.resource.data.status in ['active', 'completed', 'draft']
+        && request.resource.data.targetAmount is number
+        && request.resource.data.targetAmount >= 0
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if isAdmin();
+    }
+
+    match /financeEntries/{id} {
+      allow read: if activeUser();
+      allow create: if activeUser()
+        && request.resource.data.keys().hasOnly([
+          'type', 'note', 'amount', 'date', 'createdBy', 'createdAt'
+        ])
+        && request.resource.data.type in ['donation', 'expense']
+        && request.resource.data.note is string
+        && request.resource.data.note.size() > 0
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.date is string
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt is timestamp;
+      allow update, delete: if isAdmin();
+    }
+
+    match /letters/{id} {
+      allow read, create, update: if activeUser();
+      allow delete: if isAdmin();
+    }
+
+    match /publicUpdates/{id} {
+      allow read: if resource.data.published == true;
+      allow create, update, delete: if isAdmin();
+    }
   }
-  match /aidCases/{id} {
-   allow read: if active();
-   allow create: if active() && request.resource.data.createdBy == request.auth.uid && request.resource.data.title is string;
-   allow update: if active();
-   allow delete: if admin();
-  }
-  match /financeEntries/{id} {
-   allow read: if active();
-   allow create: if active() && request.resource.data.createdBy == request.auth.uid && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.type in ['donation','expense'];
-   allow update, delete: if admin();
-  }
-  match /letters/{id} {
-   allow read, create, update: if active();
-   allow delete: if admin();
-  }
-  match /publicUpdates/{id} {
-   allow read: if resource.data.published == true;
-   allow create, update, delete: if admin();
-  }
- }
 }
