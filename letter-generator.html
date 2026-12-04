@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="mr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17643d"><title>पत्र तयार करा | एक हात मदतीचा</title>
+<style>
+:root{--green:#17643d;--blue:#123b83;--orange:#f36b12;--gold:#f2d66d;--ink:#17231c}
+*{box-sizing:border-box}body{margin:0;background:#eef2ee;color:var(--ink);font-family:system-ui,"Noto Sans Devanagari","Nirmala UI",sans-serif}
+header{background:#123f2e;color:white;padding:14px 4%;display:flex;align-items:center;gap:12px}header img{width:54px;height:54px;object-fit:contain;border-radius:50%;background:white}header strong{font-size:20px}header small{display:block;color:#dce9df}
+main{max-width:1180px;margin:24px auto;padding:0 14px;display:grid;grid-template-columns:340px 1fr;gap:18px}
+.panel{background:white;border:1px solid #dce4dc;border-radius:14px;padding:18px;height:max-content;position:sticky;top:12px}
+h2{font-size:19px;color:var(--green);margin:0 0 14px}label{display:block;font-weight:650;font-size:14px;margin:12px 0 5px}
+input,textarea{width:100%;font:inherit;padding:10px;border:1px solid #cbd5cc;border-radius:8px;background:#fff}textarea{min-height:115px;resize:vertical}
+button{border:0;border-radius:9px;padding:11px 15px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:#fff}.light{background:#edf4ee;color:var(--green)}.buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hint{font-size:12px;color:#68756b;line-height:1.5}
+.sheetWrap{overflow:auto}.sheet{width:210mm;min-height:297mm;background:#fff;margin:0 auto;box-shadow:0 5px 25px #152b1b20;position:relative;display:flex;flex-direction:column;padding:0 0 0}
+.letterHead{height:57mm;position:relative;border-bottom:2mm solid transparent;border-image:linear-gradient(90deg,#f5a000,#f36b12,#1264b0,#16803f) 1;padding:4mm 5mm 2mm;display:flex;align-items:center;gap:4mm}
+.letterHead img{width:53mm;height:49mm;object-fit:contain}.headTitle{font-size:24pt;font-weight:900;color:#123b83;line-height:1.25}.headTitle span{color:#e43c20}.tagline{font-size:15pt;color:#17643d;font-weight:800;margin-top:2mm}
+.values{margin-left:auto;border-left:1px solid #333;padding-left:3mm;font-size:10pt;line-height:1.5;font-weight:700;color:#142b5e;min-width:35mm}.values div{margin:2mm 0}
+.date{align-self:flex-end;margin:5mm 8mm 0;font-size:13pt}.body{position:relative;flex:1;padding:7mm 15mm 8mm;font-size:14pt;line-height:1.75;white-space:pre-wrap;min-height:170mm}
+.body:before{content:"";position:absolute;inset:18% 18%;background:url('https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png') center/contain no-repeat;opacity:.075;pointer-events:none}
+.bodyContent{position:relative;z-index:1}.to{font-weight:800}.bodyText{margin-top:8mm}.signoff{margin-top:9mm;color:#123b83;font-weight:800}
+.footerArt{height:35mm;background:linear-gradient(170deg,#fff 0 15%,#e7f3dd 16% 34%,#f9e7b4 35% 52%,#fff 53%);border-top:2mm solid #16803f;position:relative;padding:8mm 6mm 0;font-weight:800;color:#123b83}
+.footerArt .motto{position:absolute;right:8mm;top:9mm;font-size:16pt;text-align:center;transform:rotate(-5deg)}
+.disclaimer{background:#fff8e6;border:1px solid #f0a52a;border-radius:5px;margin:0 4mm 3mm;padding:2mm 4mm;text-align:center;font-size:9.5pt;line-height:1.4;color:#123b83}
+@media(max-width:850px){main{grid-template-columns:1fr}.panel{position:static}.sheet{margin:0;transform-origin:top left}}
+@media print{@page{size:A4;margin:0}body{background:white}.noPrint,header,.panel{display:none!important}main{display:block;margin:0;padding:0}.sheet{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:297mm;page-break-after:avoid}}
+</style></head><body>
+<header><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png" alt="Logo"><div><strong>एक हात मदतीचा</strong><small>पत्र निर्मिती — परिवारासाठी</small></div></header>
+<main><aside class="panel noPrint"><h2>पत्राची माहिती भरा</h2>
+<label>दिनांक</label><input id="date" type="text" placeholder="उदा. ०४/१२/२०२६">
+<label>प्रति / प्राप्तकर्ता</label><textarea id="to">प्रति,\nआदरणीय श्री. बाळू राम पाटील\nव समस्त पाटील कुटुंबीय,</textarea>
+<label>पत्राचा मजकूर</label><textarea id="body" style="min-height:270px">आपल्या राहत्या घराला लागलेल्या आगीत झालेले नुकसान ऐकून मनापासून दुःख झाले. ऐन दिवाळीत आपल्यावर आलेले हे संकट अत्यंत दुर्दैवी आहे. सुदैवाने कोणतीही जीवितहानी झाली नाही, ही समाधानाची बाब आहे.\n\nया कठीण प्रसंगी एक हात मदतीचा परिवार आपल्या पाठीशी खंबीरपणे उभा आहे. शक्य होईल ती मदत करण्यासाठी आम्ही सदैव तत्पर आहोत.\n\nआपण लवकरात लवकर या संकटातून सावरावे, हीच सदिच्छा!\n\nमाणुसकीचा हात, मदतीची साथ! ❤️</textarea>
+<label>शेवट / स्वाक्षरी</label><input id="sign" value="आपले, एक हात मदतीचा परिवार">
+<label>संपर्क क्रमांक</label><input id="phone" value="9763642565 / 9767900511">
+<div class="buttons"><button class="primary" onclick="window.print()">प्रिंट / PDF तयार करा</button><button class="light" onclick="saveDraft()">माहिती सेव्ह करा</button><button class="light" onclick="resetDraft()">रीसेट</button></div>
+<p class="hint">माहिती या डिव्हाइसच्या ब्राउझरमध्येच सेव्ह होते. प्रिंट बटण वापरून Print किंवा Save as PDF निवडा. हा पेज सध्या सुरक्षित Login असलेला Admin Panel नाही.</p>
+</aside>
+<div class="sheetWrap"><article class="sheet">
+<div class="letterHead"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png" alt="एक हात मदतीचा लोगो"><div><div class="headTitle">एक हात <span>मदतीचा</span></div><div class="tagline">माणुसकीचा हात, मदतीची साथ!</div></div><div class="values"><div>👥 आपला समाज<br>आपली जबाबदारी</div><div>❤️ गरजूपर्यंत मदत<br>वेळेच पोहोचवूया</div><div>🤝 एकत्र येऊया<br>साथ देऊया</div></div></div>
+<div class="date">दिनांक : <span id="vdate">____/____/________</span></div>
+<div class="body"><div class="bodyContent"><div class="to" id="vto"></div><div class="bodyText" id="vbody"></div><div class="signoff" id="vsign"></div></div></div>
+<div class="footerArt"><div class="motto">आजचा हात,<br>उद्याचा आधार...</div></div>
+<div class="disclaimer">📌 <b>टीप :</b> ही कोणतीही नोंदणीकृत संस्था नाही. काही मित्रांनी माणुसकीच्या भावनेतून सुरू केलेली एक सामाजिक आणि नि:स्वार्थी मदत चळवळ आहे. <b>संपर्क : <span id="vphone"></span></b></div>
+</article></div></main>
+<script>
+const fields=["date","to","body","sign","phone"];
+function render(){document.getElementById("vdate").textContent=document.getElementById("date").value||"____/____/________";document.getElementById("vto").textContent=document.getElementById("to").value;document.getElementById("vbody").textContent=document.getElementById("body").value;document.getElementById("vsign").textContent=document.getElementById("sign").value;document.getElementById("vphone").textContent=document.getElementById("phone").value}
+fields.forEach(id=>document.getElementById(id).addEventListener("input",render));
+function saveDraft(){const data={};fields.forEach(id=>data[id]=document.getElementById(id).value);localStorage.setItem("ekhaat-letter-draft",JSON.stringify(data));alert("या डिव्हाइसवर माहिती सेव्ह झाली.");}
+function resetDraft(){if(!confirm("मजकूर पुन्हा नमुन्यानुसार करायचा?"))return;localStorage.removeItem("ekhaat-letter-draft");location.reload()}
+try{const d=JSON.parse(localStorage.getItem("ekhaat-letter-draft")||"null");if(d)fields.forEach(id=>{if(d[id]!==undefined)document.getElementById(id).value=d[id]})}catch(e){}render();
+</script></body></html>
