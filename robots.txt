@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /letter-generator.html
+
+Sitemap: https://ek-haat-madaticha.github.io/sitemap.xml
