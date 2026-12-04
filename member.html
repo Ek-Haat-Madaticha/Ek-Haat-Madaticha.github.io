@@ -9,6 +9,20 @@
 <div id="profile" class="card hidden"><h2>माझी माहिती</h2><form id="profileForm"><label>पूर्ण नाव</label><input id="pname" required><label>मोबाईल</label><input id="pphone" required><label>गाव</label><input id="pvillage" required><button class="full">बदल मंजुरीसाठी पाठवा</button></form><p id="profileStatus" class="status hidden"></p><h2>माझ्या विनंत्या</h2><div id="myRequests" class="muted">लोड होत आहे...</div></div>
 <div id="activities" class="card hidden"><h2>मदतकार्य</h2><div id="caseList"></div><h2>उपक्रम व सूचना</h2><div id="updatesList"></div></div>
 <div id="reports" class="card hidden"><h2>आर्थिक अहवाल</h2><div class="grid"><div class="item stat">एकूण जमा<strong id="totalIn">₹0</strong></div><div class="item stat">एकूण खर्च<strong id="totalOut">₹0</strong></div><div class="item stat">शिल्लक<strong id="balance">₹0</strong></div></div><p class="muted">ही माहिती Admin ने नोंदवलेल्या आर्थिक नोंदींवर आधारित आहे.</p><div id="financeList"></div></div></section></main>
+<script>
+(function(){
+ const status=()=>document.getElementById('err');
+ window.addEventListener('error',function(e){
+  const el=status(); if(el) el.textContent='JavaScript Error: '+(e.message||'Script load/parse error')+(e.filename?' | '+e.filename.split('/').pop():'')+(e.lineno?':'+e.lineno:'');
+ });
+ window.addEventListener('unhandledrejection',function(e){
+  const el=status(); if(el) el.textContent='Async Error: '+(e.reason&&e.reason.message?e.reason.message:String(e.reason));
+ });
+ document.addEventListener('DOMContentLoaded',function(){
+  const el=status(); if(el) el.textContent='पेज तयार. Firebase JavaScript सुरू होण्याची वाट पाहत आहे...';
+ });
+})();
+</script>
 <script type="module">
 
 const cfg={apiKey:"AIzaSyDtTwi2rD6hAoSvG6g-bH-reWo2BuoRWjk",authDomain:"ek-haat-madaticha.firebaseapp.com",projectId:"ek-haat-madaticha",appId:"1:1004293575004:web:1689f263c347f05df17199"};
