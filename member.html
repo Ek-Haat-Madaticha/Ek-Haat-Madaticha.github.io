@@ -16,10 +16,16 @@ let firebaseReady=false;
 $('loginBtn').addEventListener('click',async()=>{if(!firebaseReady||!auth||!U){$('err').textContent='Login सेवा अजून सुरू झालेली नाही. पेज थोड्या वेळाने पुन्हा उघडा.';return}try{$('loginBtn').disabled=true;$('loginBtn').textContent='Google लॉगिन सुरू होत आहे...';$('err').textContent='Google कडे Redirect सुरू होत आहे...';await U.signInWithRedirect(auth,new U.GoogleAuthProvider())}catch(e){$('loginBtn').disabled=false;$('loginBtn').textContent='Google ने लॉगिन करा';$('err').textContent='Login Error: '+(e.code||'')+' '+(e.message||String(e));}});
 let A,U,F;
 try{
-[A,U,F]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]);
+$('err').textContent='Firebase App module लोड होत आहे...';
+A=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js');
+$('err').textContent='Firebase Auth module लोड होत आहे...';
+U=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js');
+$('err').textContent='Firebase Firestore module लोड होत आहे...';
+F=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js');
+$('err').textContent='Firebase initialize होत आहे...';
 const app=A.initializeApp(cfg);auth=U.getAuth(app);db=F.getFirestore(app);fb={...F,...U};firebaseReady=true;$('err').textContent='Firebase तयार आहे. Google लॉगिनसाठी बटण दाबा.';
 }catch(e){
-$('err').textContent='Firebase सुरू होऊ शकले नाही: '+(e.code||'')+' '+(e.message||String(e));
+$('err').textContent='Firebase Error: '+(e.code||'')+' '+(e.message||String(e));
 $('loginBtn').disabled=true;
 throw e;
 }
