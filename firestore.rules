@@ -47,7 +47,7 @@ service cloud.firestore {
   match /financeEntries/{id} {
    allow read: if activeUser();
    allow create: if isAdmin()
-    && request.resource.data.keys().hasOnly(['type','note','amount','date','createdBy','createdAt'])
+    && request.resource.data.keys().hasOnly(['type','note','amount','date','createdBy','createdAt','source','donorName','donorEntryId'])
     && request.resource.data.type in ['donation','expense']
     && request.resource.data.note is string && request.resource.data.note.size()>0
     && request.resource.data.amount is number && request.resource.data.amount>0
