@@ -23,7 +23,8 @@
  });
 })();
 </script>
-<script type="module">
+<script>
+;(async function(){
 
 const cfg={apiKey:"AIzaSyDtTwi2rD6hAoSvG6g-bH-reWo2BuoRWjk",authDomain:"ek-haat-madaticha.firebaseapp.com",projectId:"ek-haat-madaticha",appId:"1:1004293575004:web:1689f263c347f05df17199"};
 const $=id=>document.getElementById(id);let auth,db,fb,currentUser,roleData;
@@ -58,4 +59,6 @@ $('profileForm').onsubmit=async e=>{e.preventDefault();try{await F.addDoc(F.coll
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{['overview','profile','activities','reports'].forEach(x=>$(x).classList.toggle('hidden',x!==b.dataset.tab));document.querySelectorAll('[data-tab]').forEach(y=>y.classList.toggle('active',y===b))});
 async function loadPortal(){const [cs,fs,us]=await Promise.all([F.getDocs(F.query(F.collection(db,'aidCases'),F.where('status','in',['active','completed']))),F.getDocs(F.collection(db,'financeEntries')),F.getDocs(F.query(F.collection(db,'publicUpdates'),F.where('published','==',true)))]);const cases=cs.docs.map(d=>d.data()),fin=fs.docs.map(d=>d.data()),updates=us.docs.map(d=>d.data());$('activeCount').textContent=cases.filter(x=>x.status==='active').length;$('doneCount').textContent=cases.filter(x=>x.status==='completed').length;$('updateCount').textContent=updates.length;$('caseList').innerHTML=cases.filter(x=>x.status!=='draft').map(x=>'<div class="item"><strong>'+esc(x.title)+'</strong><br>'+esc(x.description)+'<br><span class="muted">'+(x.status==='active'?'सुरू आहे':'पूर्ण झाले')+'</span></div>').join('')||'अद्याप मदतकार्याची नोंद नाही.';$('updatesList').innerHTML=updates.map(x=>'<div class="item"><strong>'+esc(x.title||x.name||'उपक्रम')+'</strong><br>'+esc(x.description||x.message||'')+'</div>').join('')||'अद्याप जाहीर उपक्रम नाहीत.';const inc=fin.filter(x=>x.type==='donation').reduce((s,x)=>s+Number(x.amount),0),out=fin.filter(x=>x.type==='expense').reduce((s,x)=>s+Number(x.amount),0);$('totalIn').textContent=rupee(inc);$('totalOut').textContent=rupee(out);$('balance').textContent=rupee(inc-out);$('financeList').innerHTML=fin.map(x=>'<div class="item">'+(x.type==='donation'?'जमा':'खर्च')+' · '+esc(x.note)+' · '+rupee(x.amount)+' · '+esc(x.date)+'</div>').join('')||'अद्याप आर्थिक नोंदी नाहीत.';await loadRequests()}
 async function loadRequests(){const q=await F.getDocs(F.query(F.collection(db,'memberProfileChanges'),F.where('uid','==',currentUser.uid)));$('myRequests').innerHTML=q.docs.map(d=>{const x=d.data();return '<div class="item">स्थिती: '+esc(x.status==='pending'?'मंजुरी प्रलंबित':x.status==='approved'?'मंजूर':'नाकारले')+(x.reason?' · '+esc(x.reason):'')+'</div>'}).join('')||'अद्याप विनंती नाही.'}
+
+})();
 </script></body></html>
