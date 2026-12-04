@@ -1,79 +1,61 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
-    }
-
-    function hasRole() {
-      return signedIn()
-        && exists(/databases/$(database)/documents/userRoles/$(request.auth.uid));
-    }
-
-    function activeUser() {
-      return hasRole()
-        && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.active == true;
-    }
-
-    function isAdmin() {
-      return activeUser()
-        && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    function isMember() {
-      return activeUser()
-        && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'member';
-    }
-
-    match /userRoles/{uid} {
-      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
-      // Bootstrap the first Admin manually in Firebase Console.
-      // After that, only an active Admin can manage role documents.
-      allow create, update, delete: if isAdmin();
-    }
-
-    match /aidCases/{id} {
-      allow read: if activeUser();
-      allow create: if activeUser()
-        && request.resource.data.keys().hasOnly([
-          'title', 'description', 'status', 'targetAmount', 'createdBy', 'createdAt'
-        ])
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.description is string
-        && request.resource.data.status in ['active', 'completed', 'draft']
-        && request.resource.data.targetAmount is number
-        && request.resource.data.targetAmount >= 0
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt is timestamp;
-      allow update, delete: if isAdmin();
-    }
-
-    match /financeEntries/{id} {
-      allow read: if activeUser();
-      allow create: if activeUser()
-        && request.resource.data.keys().hasOnly([
-          'type', 'note', 'amount', 'date', 'createdBy', 'createdAt'
-        ])
-        && request.resource.data.type in ['donation', 'expense']
-        && request.resource.data.note is string
-        && request.resource.data.note.size() > 0
-        && request.resource.data.amount is number
-        && request.resource.data.amount > 0
-        && request.resource.data.date is string
-        && request.resource.data.createdBy == request.auth.uid
-        && request.resource.data.createdAt is timestamp;
-      allow update, delete: if isAdmin();
-    }
-
-    match /letters/{id} {
-      allow read, create, update: if activeUser();
-      allow delete: if isAdmin();
-    }
-
-    match /publicUpdates/{id} {
-      allow read: if resource.data.published == true;
-      allow create, update, delete: if isAdmin();
-    }
+ match /databases/{database}/documents {
+  function signedIn(){return request.auth != null;}
+  function hasRole(){return signedIn() && exists(/databases/$(database)/documents/userRoles/$(request.auth.uid));}
+  function activeUser(){return hasRole() && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.active == true;}
+  function isAdmin(){return activeUser() && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'admin';}
+  function isMember(){return activeUser() && get(/databases/$(database)/documents/userRoles/$(request.auth.uid)).data.role == 'member';}
+  match /userRoles/{uid} {
+   allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+   allow create, update, delete: if isAdmin();
   }
+  match /memberApplications/{uid} {
+   allow create: if signedIn() && request.auth.uid == uid && !hasRole()
+    && request.resource.data.keys().hasOnly(['uid','name','email','phone','village','status','createdAt'])
+    && request.resource.data.uid == uid && request.resource.data.status == 'pending'
+    && request.resource.data.name is string && request.resource.data.email == request.auth.token.email
+    && request.resource.data.phone is string && request.resource.data.village is string
+    && request.resource.data.createdAt is timestamp;
+   allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+   allow update: if isAdmin();
+   allow delete: if isAdmin();
+  }
+  match /memberProfileChanges/{id} {
+   allow create: if isMember() && request.resource.data.uid == request.auth.uid
+    && request.resource.data.status == 'pending'
+    && request.resource.data.keys().hasOnly(['uid','name','email','profile','status','createdAt'])
+    && request.resource.data.profile.keys().hasOnly(['name','phone','village'])
+    && request.resource.data.profile.name is string
+    && request.resource.data.profile.phone is string
+    && request.resource.data.profile.village is string
+    && request.resource.data.createdAt is timestamp;
+   allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+   allow update, delete: if isAdmin();
+  }
+  match /aidCases/{id} {
+   allow read: if isAdmin() || (isMember() && resource.data.status != 'draft');
+   allow create: if isAdmin()
+    && request.resource.data.keys().hasOnly(['title','description','status','targetAmount','createdBy','createdAt'])
+    && request.resource.data.title is string && request.resource.data.title.size()>0
+    && request.resource.data.description is string
+    && request.resource.data.status in ['active','completed','draft']
+    && request.resource.data.targetAmount is number && request.resource.data.targetAmount>=0
+    && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt is timestamp;
+   allow update, delete: if isAdmin();
+  }
+  match /financeEntries/{id} {
+   allow read: if activeUser();
+   allow create: if isAdmin()
+    && request.resource.data.keys().hasOnly(['type','note','amount','date','createdBy','createdAt'])
+    && request.resource.data.type in ['donation','expense']
+    && request.resource.data.note is string && request.resource.data.note.size()>0
+    && request.resource.data.amount is number && request.resource.data.amount>0
+    && request.resource.data.date is string && request.resource.data.createdBy==request.auth.uid
+    && request.resource.data.createdAt is timestamp;
+   allow update, delete: if isAdmin();
+  }
+  match /letters/{id} {allow read, create, update: if activeUser(); allow delete: if isAdmin();}
+  match /publicUpdates/{id} {allow read: if resource.data.published == true || isAdmin(); allow create, update, delete: if isAdmin();}
+ }
 }
