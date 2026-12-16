@@ -16,10 +16,10 @@ Firebase Authentication (Email/Password) + Cloud Firestore. The Firebase web con
 2. Register a Web App and paste its config into admin.html in the cfg object.
 3. Enable Authentication > Email/Password.
 4. Create a Cloud Firestore database.
-5. Publish firestore.rules in Firestore Rules.
-6. Create the main Admin account in Authentication. Copy its UID. In Firestore create userRoles/{UID} with {role:"admin", active:true, email:"ekhaatmadaticha0@gmail.com"}.
-7. Create no more than five member accounts. For each UID create userRoles/{UID} with {role:"member", active:true, email:"member email"}.
-8. Never share passwords in chat. Test an unapproved account is rejected and members cannot manage roles or delete finance records.
+5. Publish firestore.rules in Firestore Rules.\n6. Firebase Console > Storage मध्ये Get started करून default bucket तयार करा. त्यानंतर या repository मधील storage.rules मधील नियम Firebase Storage > Rules मध्ये Publish करा. Dashboard फोटो `gs://ek-haat-madaticha.firebasestorage.app` bucket मध्ये साठवतो.\n7. Storage फोटो नियमांमध्ये वाचन सार्वजनिक आहे, पण upload/delete फक्त active Admin करू शकतो. फक्त मदतीशी संबंधित आणि व्यक्तीची संमती असलेले फोटो अपलोड करा.
+8. Create the main Admin account in Authentication. Copy its UID. In Firestore create userRoles/{UID} with {role:"admin", active:true, email:"ekhaatmadaticha0@gmail.com"}.
+9. Create no more than five member accounts. For each UID create userRoles/{UID} with {role:"member", active:true, email:"member email"}.
+10. Never share passwords in chat. Test an unapproved account is rejected and members cannot manage roles or delete finance records.
 
 ## Collections
 userRoles, aidCases, financeEntries, letters, publicUpdates.
