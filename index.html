@@ -153,7 +153,7 @@ try{
   if(seen.has(k))return false;seen.add(k);return true;
  });
  populateMonths();
- const aidSnap=await F.getDocs(F.collection(db,'aidCases'));
+ const aidSnap=await F.getDocs(F.query(F.collection(db,'aidCases'),F.where('status','in',['active','completed'])));
  const aidBox=document.getElementById('publicAidCases');
  const aidRows=aidSnap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>['active','completed'].includes(x.status));
  if(aidBox){if(!aidRows.length){aidBox.innerHTML='';}else{aidBox.replaceChildren(...aidRows.map(x=>{const card=document.createElement('article');card.className='aidCampaign';const status=document.createElement('span');status.className='aidStatus';status.textContent=x.status==='completed'?'पूर्ण झालेली मदत':'मदतीचे आवाहन सुरू';const title=document.createElement('h3');title.textContent=x.title||'मदत आवाहन';const desc=document.createElement('p');desc.textContent=x.description||'';card.append(status,title,desc);if(Number(x.targetAmount)>0){const target=document.createElement('div');target.className='aidTarget';target.textContent='लक्ष्य मदत: ₹'+Number(x.targetAmount).toLocaleString('en-IN');card.append(target)}if(Array.isArray(x.photoUrls)&&x.photoUrls.length){const gallery=document.createElement('div');gallery.className='aidPhotos';x.photoUrls.slice(0,5).forEach(url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';const img=document.createElement('img');img.src=url;img.alt='मदत आवाहनाशी संबंधित फोटो';img.loading='lazy';a.append(img);gallery.append(a)});card.append(gallery)}return card}))}}
