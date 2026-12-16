@@ -43,7 +43,7 @@ service cloud.firestore {
    allow update, delete: if isAdmin();
   }
   match /aidCases/{id} {
-   allow read: if isAdmin() || (isMember() && resource.data.status != 'draft');
+   allow read: if isAdmin() || resource.data.status in ['active', 'completed'];
    allow create: if isAdmin()
     && request.resource.data.keys().hasOnly(['title','description','status','targetAmount','createdBy','createdAt','photoUrls','photoPaths'])
     && request.resource.data.title is string && request.resource.data.title.size()>0
