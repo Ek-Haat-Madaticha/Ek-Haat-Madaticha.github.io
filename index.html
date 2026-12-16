@@ -170,6 +170,16 @@ try{
   const title=document.createElement('h3');title.textContent=x.title||'मदतकार्य';
   const desc=document.createElement('p');desc.textContent=x.description||'';
   card.append(status,title,desc);
+  const casePhotoUrls=Array.isArray(x.photoUrls)?x.photoUrls:[];
+  if(casePhotoUrls.length){
+   const photos=document.createElement('div');photos.className='aidPhotos';
+   casePhotoUrls.slice(0,5).forEach(url=>{
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';
+    const img=document.createElement('img');img.src=url;img.alt='मदत आवाहनाशी संबंधित फोटो';img.loading='lazy';
+    a.append(img);photos.append(a);
+   });
+   card.append(photos);
+  }
   if(x.status==='active'&&Number(x.targetAmount)>0){
    const target=document.createElement('div');target.className='aidTarget';
    target.textContent='लक्ष्य मदत: ₹'+Number(x.targetAmount).toLocaleString('en-IN');card.append(target);
