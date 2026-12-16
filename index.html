@@ -34,7 +34,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 @media(max-width:760px){main,footer{margin-left:0}.top{align-items:flex-start;flex-direction:column;gap:8px;padding:11px 0 12px}.brandLogo{width:52px;height:52px}nav{width:100%;padding-bottom:2px;margin:0 -2px}nav a{padding:8px 10px}.cards,.steps{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.wrap{width:min(100% - 30px,1120px)}.hero{padding:54px 0 60px}.hero p{font-size:16px}.actions{gap:9px}.btn{flex:1 1 auto}.cards,.steps{grid-template-columns:1fr}.card{padding:21px}.contact{align-items:flex-start}.contact .btn{width:100%}section{padding:44px 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
-.aidCampaignGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}.aidCampaign{background:#fff;border:1px solid #e1e9e1;border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(20,62,39,.06)}.aidCampaign h3{color:#17643d;margin:0 0 9px}.aidCampaign p{white-space:pre-line;line-height:1.75}.aidCampaign .aidTarget{font-weight:800;color:#b42318}.aidPhotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:12px}.aidPhotos img{width:100%;height:145px;object-fit:cover;border-radius:12px;border:1px solid #e1e9e1}.aidCampaign .aidStatus{display:inline-block;background:#eaf5ec;color:#17643d;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px}
+.aidSectionTitle{margin-top:42px}.aidCampaignGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:24px}.aidCampaign{background:#fff;border:1px solid #e1e9e1;border-radius:18px;padding:18px;box-shadow:0 8px 24px rgba(20,62,39,.06)}.aidCampaign h3{color:#17643d;margin:0 0 9px}.aidCampaign p{white-space:pre-line;line-height:1.75}.aidCampaign .aidTarget{font-weight:800;color:#b42318}.aidPhotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:12px}.aidPhotos img{width:100%;height:145px;object-fit:cover;border-radius:12px;border:1px solid #e1e9e1}.aidCampaign .aidStatus{display:inline-block;background:#eaf5ec;color:#17643d;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -54,12 +54,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 <div class="about">गरजू व्यक्ती व कुटुंबांची परिस्थिती समजून घेऊन, उपलब्ध साधनसामग्री आणि मदतदारांच्या सहकार्याने योग्य ती मदत पोहोचवणे हा आमचा प्रयत्न आहे. प्रत्येकाचे स्वाभिमान, गोपनीयता आणि विश्वास जपण्याला आम्ही महत्त्व देतो.</div>
 </div></section>
 <section class="soft" id="work"><div class="wrap">
-<h2>मदतकार्य</h2><p class="lead">मदत आवाहने आणि प्रत्यक्ष केलेल्या मदतकार्यांची माहिती येथे प्रसिद्ध केली जाईल.</p>
-<div class="cards">
-<article class="card"><div class="icon">🫶</div><h3>सध्या सुरू असलेली मदत</h3><p>सध्या सुरू असलेल्या मदत आवाहनांची माहिती आणि मदतीची स्थिती येथे दिली जाईल.</p></article>
-<article class="card"><div class="icon">🏡</div><h3>पूर्ण झालेली मदत</h3><p>प्रत्यक्ष मदत सुपूर्द केलेल्या उपक्रमांची संक्षिप्त माहिती.</p></article>
-<article class="card"><div class="icon">📷</div><h3>फोटो व उपक्रम</h3><p>संबंधितांची संमती घेऊन शेअर केलेले मदतकार्याचे फोटो.</p></article>
-<div id="publicAidCases" class="aidCampaignGrid" aria-live="polite"></div></div></section>
+<h2>मदत आवाहने</h2><p class="lead">सध्या सुरू असलेल्या मदत आवाहनांची माहिती येथे पाहा.</p>
+<div id="activeAidCases" class="aidCampaignGrid" aria-live="polite"></div>
+<h2 class="aidSectionTitle">मदत पूर्ण</h2><p class="lead">प्रत्यक्ष मदत पोहोचवून पूर्ण झालेल्या प्रकरणांची माहिती.</p>
+<div id="completedAidCases" class="aidCampaignGrid" aria-live="polite"></div>
+<h2 class="aidSectionTitle">फोटो व उपक्रम</h2><p class="lead">पूर्ण झालेल्या मदतकार्याचे फोटो आणि प्रत्यक्ष उपक्रमांची नोंद.</p>
+<div id="completedAidGallery" class="aidCampaignGrid" aria-live="polite"></div>
+</div></section>
 <section id="method"><div class="wrap">
 <h2>आमची कार्यपद्धती</h2><p class="lead">प्रत्येक मदतकार्य जबाबदारीने आणि सामूहिक सहभागातून करण्याचा प्रयत्न.</p>
 <div class="steps">
@@ -154,9 +155,64 @@ try{
  });
  populateMonths();
  const aidSnap=await F.getDocs(F.query(F.collection(db,'aidCases'),F.where('status','in',['active','completed'])));
- const aidBox=document.getElementById('publicAidCases');
- const aidRows=aidSnap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>['active','completed'].includes(x.status));
- if(aidBox){if(!aidRows.length){aidBox.innerHTML='';}else{aidBox.replaceChildren(...aidRows.map(x=>{const card=document.createElement('article');card.className='aidCampaign';const status=document.createElement('span');status.className='aidStatus';status.textContent=x.status==='completed'?'पूर्ण झालेली मदत':'मदतीचे आवाहन सुरू';const title=document.createElement('h3');title.textContent=x.title||'मदत आवाहन';const desc=document.createElement('p');desc.textContent=x.description||'';card.append(status,title,desc);if(Number(x.targetAmount)>0){const target=document.createElement('div');target.className='aidTarget';target.textContent='लक्ष्य मदत: ₹'+Number(x.targetAmount).toLocaleString('en-IN');card.append(target)}if(Array.isArray(x.photoUrls)&&x.photoUrls.length){const gallery=document.createElement('div');gallery.className='aidPhotos';x.photoUrls.slice(0,5).forEach(url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';const img=document.createElement('img');img.src=url;img.alt='मदत आवाहनाशी संबंधित फोटो';img.loading='lazy';a.append(img);gallery.append(a)});card.append(gallery)}if(Array.isArray(x.completionUpdates)&&x.completionUpdates.length){const heading=document.createElement('h4');heading.textContent='मदत पूर्ण झाल्यानंतरचे अपडेट';heading.style.color='#17643d';card.append(heading);x.completionUpdates.forEach(u=>{const update=document.createElement('div');update.style.cssText='border-top:1px solid #e1e9e1;margin-top:10px;padding-top:10px';const date=document.createElement('strong');date.textContent=u.date||'';const note=document.createElement('p');note.textContent=u.note||'';update.append(date,note);if(Array.isArray(u.photoUrls)&&u.photoUrls.length){const gallery=document.createElement('div');gallery.className='aidPhotos';u.photoUrls.slice(0,5).forEach(url=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';const img=document.createElement('img');img.src=url;img.alt='पूर्ण मदतकार्याचा फोटो';img.loading='lazy';a.append(img);gallery.append(a)});update.append(gallery)}card.append(update)})}return card}))}}
+ const aidRows=aidSnap.docs.map(d=>({id:d.id,...d.data()}));
+ const activeBox=document.getElementById('activeAidCases');
+ const completedBox=document.getElementById('completedAidCases');
+ const galleryBox=document.getElementById('completedAidGallery');
+ function emptyCard(message){
+  const card=document.createElement('article');card.className='aidCampaign';
+  const p=document.createElement('p');p.textContent=message;card.append(p);return card;
+ }
+ function makeAidCard(x){
+  const card=document.createElement('article');card.className='aidCampaign';
+  const status=document.createElement('span');status.className='aidStatus';
+  status.textContent=x.status==='completed'?'मदत पूर्ण':'मदतीचे आवाहन सुरू';
+  const title=document.createElement('h3');title.textContent=x.title||'मदतकार्य';
+  const desc=document.createElement('p');desc.textContent=x.description||'';
+  card.append(status,title,desc);
+  if(x.status==='active'&&Number(x.targetAmount)>0){
+   const target=document.createElement('div');target.className='aidTarget';
+   target.textContent='लक्ष्य मदत: ₹'+Number(x.targetAmount).toLocaleString('en-IN');card.append(target);
+  }
+  if(x.status==='completed'&&Array.isArray(x.completionUpdates)&&x.completionUpdates.length){
+   x.completionUpdates.forEach(u=>{
+    const update=document.createElement('div');
+    update.style.cssText='border-top:1px solid #e1e9e1;margin-top:12px;padding-top:10px';
+    if(u.date){const date=document.createElement('strong');date.textContent=u.date;update.append(date)}
+    if(u.note){const note=document.createElement('p');note.textContent=u.note;update.append(note)}
+    card.append(update);
+   });
+  }
+  return card;
+ }
+ const activeRows=aidRows.filter(x=>x.status==='active');
+ const completedRows=aidRows.filter(x=>x.status==='completed');
+ activeBox.replaceChildren(...(activeRows.length?activeRows.map(makeAidCard):[emptyCard('सध्या कोणतेही सुरू असलेले मदत आवाहन उपलब्ध नाही.')]));
+ completedBox.replaceChildren(...(completedRows.length?completedRows.map(makeAidCard):[emptyCard('अद्याप पूर्ण झालेल्या मदतीची नोंद उपलब्ध नाही.')]));
+ const galleryItems=[];
+ completedRows.forEach(x=>{
+  (Array.isArray(x.completionUpdates)?x.completionUpdates:[]).forEach(u=>{
+   const urls=Array.isArray(u.photoUrls)?u.photoUrls:[];
+   if(urls.length)galleryItems.push({title:x.title||'पूर्ण झालेले मदतकार्य',date:u.date||'',note:u.note||'',urls});
+  });
+ });
+ if(galleryItems.length){
+  galleryBox.replaceChildren(...galleryItems.map(item=>{
+   const card=document.createElement('article');card.className='aidCampaign';
+   const title=document.createElement('h3');title.textContent=item.title;card.append(title);
+   if(item.date){const date=document.createElement('strong');date.textContent=item.date;date.style.color='#65736a';card.append(date)}
+   if(item.note){const note=document.createElement('p');note.textContent=item.note;card.append(note)}
+   const gallery=document.createElement('div');gallery.className='aidPhotos';
+   item.urls.slice(0,5).forEach(url=>{
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';
+    const img=document.createElement('img');img.src=url;img.alt='पूर्ण झालेल्या मदतकार्याचा फोटो';img.loading='lazy';
+    a.append(img);gallery.append(a);
+   });
+   card.append(gallery);return card;
+  }));
+ }else{
+  galleryBox.replaceChildren(emptyCard('पूर्ण झालेल्या मदतकार्याचे फोटो सध्या उपलब्ध नाहीत.'));
+ }
 }catch(e){
  console.error('Donor month dropdown failed:',e);
  const sel=document.getElementById('donorMonthSelect');
