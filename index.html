@@ -74,6 +74,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
 <section class="donorWall" id="donors"><div class="wrap"><h2>आमचे मदतदार</h2><p class="lead">आपल्या छोट्या-मोठ्या योगदानातूनच मदतीचा हात बळकट होतो.</p><label for="donorMonthSelect" class="note" style="display:block;text-align:center;margin:0 0 5px">महिना निवडा</label><select id="donorMonthSelect" class="donorMonthSelect" aria-label="देणगीदारांचा महिना निवडा"><option value="">महिने लोड होत आहेत...</option></select><div class="donorViewport"><div id="donorTrack" class="donorTrack"><div id="donorGroupA" class="donorGroup"><div class="donorCard"><strong>आपले नाव येथे झळकू शकते</strong><span>आपल्या सहकार्याबद्दल धन्यवाद</span></div></div><div id="donorGroupB" class="donorGroup" aria-hidden="true"></div></div></div><p class="donorThanks">❤️ सर्व मदतदारांचे मनःपूर्वक आभार! आपल्या माणुसकीच्या हाताला सलाम! ❤️</p></div></section><section class="soft" id="accounts"><div class="wrap">
 <h2>आर्थिक पारदर्शकता</h2><p class="lead">प्रत्येक मदतकार्याचा जमा व खर्चाचा तपशील पडताळणीनंतर येथे प्रसिद्ध केला जाईल.</p>
 <div class="about">प्राप्त मदतीची नोंद ठेवून, ठरलेल्या उद्देशासाठी मदत पोहोचवली जाईल. जमा रक्कम, प्रत्यक्ष खर्च आणि शिल्लक यांचा तपशील उपलब्धतेनुसार शेअर केला जाईल.</div>
+<div class="about" style="margin-top:18px">
+ <h3 style="margin:0 0 14px;color:var(--green)">महिन्यानुसार आर्थिक अहवाल</h3>
+ <div id="financeMonthlyRows" style="display:grid;gap:12px">
+  <p class="note">मासिक आर्थिक अहवाल लोड होत आहे...</p>
+ </div>
+ <p id="financeSummaryStatus" class="note" aria-live="polite">Admin Dashboard मधील प्रकाशित आर्थिक नोंदी येथे दिसतील.</p>
+</div>
 <p class="note">सध्या या Website वरून ऑनलाइन देणगी किंवा पेमेंट स्वीकारले जात नाही.</p>
 </div></section>
 <section id="contact"><div class="wrap">
@@ -183,6 +190,37 @@ try{
   if(seen.has(k))return false;seen.add(k);return true;
  });
  populateMonths();
+ // Public site reads only published monthly aggregates, never private finance entries.
+ const financeRows=document.getElementById('financeMonthlyRows');
+ const financeStatus=document.getElementById('financeSummaryStatus');
+ try{
+  const summarySnap=await F.getDoc(F.doc(db,'publicUpdates','financialSummary'));
+  const summary=summarySnap.exists()&&summarySnap.data().published===true?summarySnap.data():null;
+  const months=summary&&Array.isArray(summary.months)?summary.months:[];
+  if(!months.length){
+   financeRows.textContent='अद्याप मासिक आर्थिक अहवाल प्रकाशित झालेला नाही.';
+  }else{
+   financeRows.replaceChildren(...months.map(item=>{
+    const card=document.createElement('div');card.className='card';
+    card.style.cssText='background:#fffdf7;border:1px solid var(--line);border-radius:16px;padding:16px';
+    const heading=document.createElement('h3');heading.textContent=item.label||item.key;heading.style.cssText='margin:0 0 12px;color:var(--green);font-size:19px';
+    const grid=document.createElement('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px';
+    const donation=document.createElement('div');donation.style.cssText='padding:12px;border-radius:12px;background:#eef7ef';
+    const donationLabel=document.createElement('div');donationLabel.textContent='एकूण मदत जमा';donationLabel.style.cssText='font-size:14px;color:var(--muted);margin-bottom:5px';
+    const donationValue=document.createElement('strong');donationValue.textContent='₹'+Number(item.totalDonation||0).toLocaleString('en-IN');donationValue.style.cssText='font-size:23px;color:var(--green)';
+    donation.append(donationLabel,donationValue);
+    const completed=document.createElement('div');completed.style.cssText='padding:12px;border-radius:12px;background:#fff5df';
+    const completedLabel=document.createElement('div');completedLabel.textContent='एकूण मदत पूर्ण';completedLabel.style.cssText='font-size:14px;color:var(--muted);margin-bottom:5px';
+    const completedValue=document.createElement('strong');completedValue.textContent='₹'+Number(item.totalCompleted||0).toLocaleString('en-IN');completedValue.style.cssText='font-size:23px;color:#94620c';
+    completed.append(completedLabel,completedValue);grid.append(donation,completed);card.append(heading,grid);return card;
+   }));
+   financeStatus.textContent='प्रत्येक महिन्याचा अहवाल Admin Dashboard मधील नोंदींनुसार आपोआप अपडेट होतो.';
+  }
+ }catch(financeError){
+  console.error('Monthly financial summary unavailable:',financeError);
+  financeRows.textContent='आर्थिक अहवाल सध्या उपलब्ध नाही.';
+  financeStatus.textContent='कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.';
+ }
  const aidSnap=await F.getDocs(F.query(F.collection(db,'aidCases'),F.where('status','in',['active','completed'])));
  const aidRows=aidSnap.docs.map(d=>({id:d.id,...d.data()}));
  const activeBox=document.getElementById('activeAidCases');
