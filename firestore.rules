@@ -45,12 +45,12 @@ service cloud.firestore {
   match /aidCases/{id} {
    allow read: if isAdmin() || (isMember() && resource.data.status != 'draft');
    allow create: if isAdmin()
-    && request.resource.data.keys().hasOnly(['title','description','status','targetAmount','createdBy','createdAt'])
+    && request.resource.data.keys().hasOnly(['title','description','status','targetAmount','createdBy','createdAt','photoUrls','photoPaths'])
     && request.resource.data.title is string && request.resource.data.title.size()>0
     && request.resource.data.description is string
     && request.resource.data.status in ['active','completed','draft']
     && request.resource.data.targetAmount is number && request.resource.data.targetAmount>=0
-    && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt is timestamp;
+    && request.resource.data.createdBy==request.auth.uid && request.resource.data.createdAt is timestamp\n    && (!('photoUrls' in request.resource.data) || (request.resource.data.photoUrls is list && request.resource.data.photoUrls.size() <= 5))\n    && (!('photoPaths' in request.resource.data) || (request.resource.data.photoPaths is list && request.resource.data.photoPaths.size() <= 5));
    allow update, delete: if isAdmin();
   }
   match /financeEntries/{id} {
