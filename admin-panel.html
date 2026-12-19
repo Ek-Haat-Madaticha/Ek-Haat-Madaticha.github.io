@@ -171,7 +171,7 @@ function openReceiptPrint(data,number){
  const html='<!doctype html><html lang="mr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Donation Receipt '+number+'</title><style>@page{size:A5 portrait;margin:10mm}*{box-sizing:border-box}body{font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:#20352a;margin:0}.receipt{border:2px solid #17643d;padding:18px;min-height:175mm;position:relative}.head{text-align:center;border-bottom:3px solid #17643d;padding-bottom:12px}.head img{width:75px;height:65px;object-fit:contain}.head h1{margin:4px;color:#123b83;font-size:25px}.tag{color:#17643d;font-weight:800}.meta{display:flex;justify-content:space-between;margin:22px 0;font-weight:700}.title{text-align:center;color:#17643d;font-size:22px;font-weight:900;text-decoration:underline;margin:18px}.line{font-size:17px;line-height:2.2;margin:10px 0}.amount{border:1px solid #17643d;padding:12px;text-align:center;font-size:22px;font-weight:900;margin:18px 0;color:#17643d}.words{font-size:14px;margin:14px 0}.foot{margin-top:38px;display:flex;justify-content:space-between;align-items:end}.disclaimer{margin-top:25px;padding-top:10px;border-top:1px solid #d8dfd8;text-align:center;font-size:10px;color:#45554a}</style><body><article class="receipt"><header class="head"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png"><h1>एक हात मदतीचा</h1><div class="tag">माणुसकीचा हात, मदतीची साथ!</div></header><div class="meta"><span>पावती क्र.: '+number+'</span><span>दिनांक: '+dateText+'</span></div><div class="title">देणगी पावती</div><div class="line">श्री./सौ. <b>'+esc(data.name)+'</b> यांच्याकडून सामाजिक मदत कार्यासाठी देणगी प्राप्त झाली.</div><div class="amount">₹ '+Number(data.amount).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' /-</div><div class="words">अक्षरी: '+receiptWords(data.amount)+'</div><div class="line">पेमेंट पद्धत: <b>'+esc(data.mode)+'</b></div>'+(data.phone?'<div class="line">मोबाईल: '+esc(data.phone)+'</div>':'')+'<div class="foot"><span>देणगीबद्दल मनःपूर्वक धन्यवाद! ❤️</span><b>एक हात मदतीचा परिवार</b></div><div class="disclaimer">ही कोणतीही नोंदणीकृत संस्था नसून, काही मित्रांनी समाजातील गरजूंना मदत करण्याच्या उद्देशाने सुरू केलेली एक सामाजिक व निःस्वार्थी मदत चळवळ आहे.</div></article></body></html>';
  const w=window.open('','_blank');if(!w)throw new Error('पॉप-अप ब्लॉक झाला. Browser मध्ये pop-ups परवानगी द्या.');w.onload=()=>w.print();w.document.open();w.document.write(html);w.document.close();
 }
-async function loadReceiptSources(){
+function receiptDonorName(note){return String(note||'देणगी').replace(/^\\s*(?:मदतदार\\s*)?देणगी\\s*-\\s*/,'').replace(/^\\s*(?:जमा मदत|जमा)\\s*-\\s*/,'').trim()||'मदतदार'}\nasync function loadReceiptSources(){
  const list=$('receiptList'),filter=$('receiptMonthFilter');if(!list||!filter)return;
  list.textContent='देणगी नोंदी लोड होत आहेत...';
  const [financeSnap,receiptSnap]=await Promise.all([fb.getDocs(fb.collection(db,'financeEntries')),fb.getDocs(fb.collection(db,'receipts'))]);
@@ -186,18 +186,20 @@ async function loadReceiptSources(){
   if(!rows.length){list.textContent='या महिन्यात देणगीची नोंद उपलब्ध नाही.';return}
   let lastMonth='';
   list.innerHTML=rows.map(x=>{
-   const key=monthKey(x),r=byEntry.get(x.id),name=String(x.note||'देणगी').replace(/^मदतदार देणगी\\s*-\\s*/,'').trim()||'मदतदार';
+   const key=monthKey(x),r=byEntry.get(x.id),name=receiptDonorName(x.note);
    const heading=key!==lastMonth?'<h3 style="margin:18px 0 8px;color:#17643d">'+esc(donorAdminMonthLabel(key))+'</h3>':'';
    lastMonth=key;
+   const mode=r&&['Cash','UPI'].includes(r.mode)?r.mode:'';
+   const payment='<label style="margin:0;min-width:105px;font-size:12px">पेमेंट पद्धत<select data-payment-mode="'+esc(x.id)+'" style="margin-top:4px;min-height:40px;padding:7px"><option value="">निवडा</option><option value="Cash" '+(mode==='Cash'?'selected':'')+'>Cash</option><option value="UPI" '+(mode==='UPI'?'selected':'')+'>UPI</option></select></label>';
    const action=r?'<button type="button" class="secondary" data-print-receipt="'+esc(r.id)+'" style="padding:7px 10px">पावती पाहा / प्रिंट करा</button>':'<button type="button" data-generate-receipt="'+esc(x.id)+'" style="padding:7px 10px">Generate Receipt</button>';
-   return heading+'<div class="item" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><strong>'+esc(name)+'</strong><br><span class="muted">'+esc(x.date||'')+' · ₹'+financeAmount(x.amount).toLocaleString('en-IN')+'</span>'+(r?'<br><small>'+esc(r.receiptNumber||'पावती तयार')+'</small>':'')+'</div>'+action+'</div>';
+   return heading+'<div class="item" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:130px;flex:1"><strong>'+esc(name)+'</strong><br><span class="muted">'+esc(x.date||'')+' · ₹'+financeAmount(x.amount).toLocaleString('en-IN')+'</span>'+(r?'<br><small>'+esc(r.receiptNumber||'पावती तयार')+'</small>':'')+'</div>'+payment+action+'</div>';
   }).join('');
-  list.querySelectorAll('[data-generate-receipt]').forEach(b=>b.onclick=()=>generateDonationReceipt(b.dataset.generateReceipt,b,donations,byEntry));
-  list.querySelectorAll('[data-print-receipt]').forEach(b=>b.onclick=()=>{const r=receipts.find(x=>x.id===b.dataset.printReceipt);if(r)openReceiptPrint(r,r.receiptNumber)});
+  list.querySelectorAll('[data-generate-receipt]').forEach(b=>b.onclick=()=>{const mode=b.closest('.item')?.querySelector('[data-payment-mode]')?.value;generateDonationReceipt(b.dataset.generateReceipt,b,donations,byEntry,mode)});
+  list.querySelectorAll('[data-print-receipt]').forEach(b=>b.onclick=async()=>{const r=receipts.find(x=>x.id===b.dataset.printReceipt);if(!r)return;const mode=b.closest('.item')?.querySelector('[data-payment-mode]')?.value;if(!mode){$('receiptStatus').textContent='कृपया पेमेंट पद्धत Cash किंवा UPI निवडा.';return}try{await fb.updateDoc(fb.doc(db,'receipts',r.id),{mode});r.mode=mode;openReceiptPrint(r,r.receiptNumber)}catch(e){$('receiptStatus').textContent='पेमेंट पद्धत जतन झाली नाही: '+(e.code||e.message||'')}});
  }
  filter.onchange=render;render();
 }
-async function generateDonationReceipt(entryId,button,donations,byEntry){
+async function generateDonationReceipt(entryId,button,donations,byEntry,selectedMode){
  if(role!=='admin'||!auth?.currentUser){$('receiptStatus').textContent='फक्त Admin पावती तयार करू शकतो.';return}
  const entry=donations.find(x=>x.id===entryId);if(!entry)return;
  if(byEntry.has(entryId)){const r=byEntry.get(entryId);openReceiptPrint(r,r.receiptNumber);return}
