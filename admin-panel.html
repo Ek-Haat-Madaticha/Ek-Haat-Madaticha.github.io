@@ -171,7 +171,8 @@ function openReceiptPrint(data,number){
  const html='<!doctype html><html lang="mr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Donation Receipt '+number+'</title><style>@page{size:A5 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:#20352a;margin:0}.receipt{border:2px solid #17643d;padding:18px;min-height:120mm;position:relative}.head{text-align:center;border-bottom:3px solid #17643d;padding-bottom:12px}.head img{width:75px;height:65px;object-fit:contain}.head h1{margin:4px;color:#123b83;font-size:25px}.tag{color:#17643d;font-weight:800}.meta{display:flex;justify-content:space-between;margin:22px 0;font-weight:700}.title{text-align:center;color:#17643d;font-size:22px;font-weight:900;text-decoration:underline;margin:18px}.line{font-size:17px;line-height:2.2;margin:10px 0}.amount{border:1px solid #17643d;padding:12px;text-align:center;font-size:22px;font-weight:900;margin:18px 0;color:#17643d}.words{font-size:14px;margin:14px 0}.foot{margin-top:38px;display:flex;justify-content:space-between;align-items:end}.disclaimer{margin-top:25px;padding-top:10px;border-top:1px solid #d8dfd8;text-align:center;font-size:10px;color:#45554a}</style><body><article class="receipt"><header class="head"><img src="https://d2ol7oe51mr4n9.cloudfront.net/user_3LTOOaM1JHuraiEckqyTanGGAsT/ca726b53-98e8-40a0-a1c9-184d9dcca5ef.png"><h1>एक हात मदतीचा</h1><div class="tag">माणुसकीचा हात, मदतीची साथ!</div></header><div class="meta"><span>पावती क्र.: '+number+'</span><span>दिनांक: '+dateText+'</span></div><div class="title">देणगी पावती</div><div class="line">श्री./सौ. <b>'+esc(data.name)+'</b> यांच्याकडून सामाजिक मदत कार्यासाठी देणगी प्राप्त झाली.</div><div class="amount">₹ '+Number(data.amount).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})+' /-</div><div class="words">अक्षरी: '+receiptWords(data.amount)+'</div><div class="line">पेमेंट पद्धत: <b>'+esc(data.mode)+'</b></div>'+(data.phone?'<div class="line">मोबाईल: '+esc(data.phone)+'</div>':'')+'<div class="foot"><span>देणगीबद्दल मनःपूर्वक धन्यवाद! ❤️</span><b>एक हात मदतीचा परिवार</b></div><div class="disclaimer">ही कोणतीही नोंदणीकृत संस्था नसून, काही मित्रांनी समाजातील गरजूंना मदत करण्याच्या उद्देशाने सुरू केलेली एक सामाजिक व निःस्वार्थी मदत चळवळ आहे.</div></article></body></html>';
  const w=window.open('','_blank');if(!w)throw new Error('पॉप-अप ब्लॉक झाला. Browser मध्ये pop-ups परवानगी द्या.');w.onload=()=>w.print();w.document.open();w.document.write(html);w.document.close();
 }
-function receiptDonorName(note){return String(note||'देणगी').replace(/^\\s*(?:मदतदार\\s*)?देणगी\\s*-\\s*/,'').replace(/^\\s*(?:जमा मदत|जमा)\\s*-\\s*/,'').trim()||'मदतदार'}\nasync function loadReceiptSources(){
+function receiptDonorName(note){return String(note||'देणगी').replace(/^\\s*(?:मदतदार\\s*)?देणगी\\s*-\\s*/,'').replace(/^\\s*(?:जमा मदत|जमा)\\s*-\\s*/,'').trim()||'मदतदार'}
+async function loadReceiptSources(){
  const list=$('receiptList'),filter=$('receiptMonthFilter');if(!list||!filter)return;
  list.textContent='देणगी नोंदी लोड होत आहेत...';
  const [financeSnap,receiptSnap]=await Promise.all([fb.getDocs(fb.collection(db,'financeEntries')),fb.getDocs(fb.collection(db,'receipts'))]);
@@ -205,8 +206,9 @@ async function generateDonationReceipt(entryId,button,donations,byEntry,selected
  if(byEntry.has(entryId)){const r=byEntry.get(entryId);openReceiptPrint(r,r.receiptNumber);return}
  button.disabled=true;$('receiptStatus').textContent='पावती क्रमांक तयार होत आहे...';
  try{
-  const name=String(entry.note||'देणगी').replace(/^मदतदार देणगी\\s*-\\s*/,'').trim()||'मदतदार';
-  const data={name,phone:'',amount:financeAmount(entry.amount),date:String(entry.date||''),mode:'नोंदीत नमूद नाही',financeEntryId:entryId};
+  const name=receiptDonorName(entry.note);
+  if(!['Cash','UPI'].includes(selectedMode))throw new Error('कृपया पेमेंट पद्धत Cash किंवा UPI निवडा.');
+  const data={name,phone:'',amount:financeAmount(entry.amount),date:String(entry.date||''),mode:selectedMode,financeEntryId:entryId};
   if(!data.date)throw new Error('या देणगीची तारीख उपलब्ध नाही.');
   const key=receiptMonthKey(data.date),counterRef=fb.doc(db,'receiptCounters',key),receiptRef=fb.doc(db,'receipts','finance-'+entryId);let receiptNumber='';
   await fb.runTransaction(db,async tx=>{
