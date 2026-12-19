@@ -104,14 +104,19 @@ const renderAnnualComparison=()=>{
    const yearLabel=document.createElement('strong');yearLabel.textContent=item.year;
    const net=document.createElement('span');net.textContent='शिल्लक ₹'+(item.income-item.expense).toLocaleString('en-IN');
    head.append(yearLabel,net);row.append(head);
-   const track=document.createElement('div');track.className='annual-track';track.setAttribute('role','img');track.setAttribute('aria-label',item.year+' जमा ₹'+item.income.toLocaleString('en-IN')+', खर्च ₹'+item.expense.toLocaleString('en-IN'));
-   const income=document.createElement('div');income.className='annual-income';income.style.width=(max?item.income/max*100:0)+'%';
-   const expense=document.createElement('div');expense.className='annual-expense';expense.style.width=(max?item.expense/max*100:0)+'%';
-   track.append(income,expense);row.append(track);
-   const values=document.createElement('div');values.className='annual-values';
-   const inc=document.createElement('span');inc.textContent='जमा ₹'+item.income.toLocaleString('en-IN');
-   const exp=document.createElement('span');exp.textContent='खर्च ₹'+item.expense.toLocaleString('en-IN');
-   values.append(inc,exp);row.append(values);host.append(row);
+   const addBar=(label,value,barClass)=>{
+    const line=document.createElement('div');line.style.margin='7px 0';
+    const caption=document.createElement('div');caption.className='annual-head';
+    const name=document.createElement('span');name.textContent=label;
+    const amount=document.createElement('strong');amount.textContent='₹'+value.toLocaleString('en-IN');
+    caption.append(name,amount);line.append(caption);
+    const track=document.createElement('div');track.className='annual-track';track.setAttribute('role','img');track.setAttribute('aria-label',item.year+' '+label+' ₹'+value.toLocaleString('en-IN'));
+    const bar=document.createElement('div');bar.className=barClass;bar.style.width=(max?value/max*100:0)+'%';
+    track.append(bar);line.append(track);row.append(line);
+   };
+   addBar('जमा',item.income,'annual-income');
+   addBar('खर्च',item.expense,'annual-expense');
+   host.append(row);
   });
 };
 renderAnnualComparison();
