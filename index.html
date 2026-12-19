@@ -47,6 +47,14 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--orange);outline-off
   .donorViewport{height:320px;min-height:320px;flex:none}
   main,footer{margin-left:0}
 }
+
+/* Donor wall: let keyboard and touch users pause the moving list naturally. */
+.donorViewport:focus-within .donorTrack,
+.donorViewport:active .donorTrack{animation-play-state:paused}
+@media(hover:none){
+ .donorViewport{touch-action:pan-y}
+ .donorViewport:focus-within .donorTrack{animation-play-state:paused}
+}
 </style>
 </head>
 <body>
