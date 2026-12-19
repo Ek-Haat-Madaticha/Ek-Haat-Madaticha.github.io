@@ -64,6 +64,8 @@ service cloud.firestore {
     && request.resource.data.createdAt is timestamp;
    allow update, delete: if isAdmin();
   }
+  match /receipts/{id} { allow read, create, update, delete: if isAdmin(); }
+  match /receiptCounters/{month} { allow read, create, update, delete: if isAdmin(); }
   match /letters/{id} {allow read, create, update: if activeUser(); allow delete: if isAdmin();}
   match /publicUpdates/{id} {allow read: if resource.data.published == true || isAdmin(); allow create, update, delete: if isAdmin();}
  }
