@@ -168,11 +168,12 @@ $('donorForm').onsubmit=async e=>{e.preventDefault();if(role!=='admin')return;co
 
 let donorExcelRows=[];
 function donorExcelDate(v){
- if(v instanceof Date&&!isNaN(v))return v.toISOString().slice(0,10);
- if(typeof v==='number'&&window.XLSX){const z=XLSX.SSF.parse_date_code(v);if(z)return [z.y,String(z.m).padStart(2,'0'),String(z.d).padStart(2,'0')].join('-')}
+ const normalize=(y,m,d)=>{y=Number(y);m=Number(m);d=Number(d);const dt=new Date(Date.UTC(y,m-1,d));return Number.isInteger(y)&&y>=1900&&y<=2100&&m>=1&&m<=12&&d>=1&&dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d?y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''};
+ if(v instanceof Date&&!isNaN(v))return normalize(v.getUTCFullYear(),v.getUTCMonth()+1,v.getUTCDate());
+ if(typeof v==='number'&&window.XLSX){const z=XLSX.SSF.parse_date_code(v);if(z)return normalize(z.y,z.m,z.d)}
  const t=String(v??'').trim();if(!t)return '';
- if(/^\d{4}-\d{1,2}-\d{1,2}$/.test(t)){const [y,m,d]=t.split('-');return y+'-'+m.padStart(2,'0')+'-'+d.padStart(2,'0')}
- const m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=Number(m[3]);if(y<100)y+=2000;return y+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+ let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);if(m)return normalize(m[1],m[2],m[3]);
+ m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=Number(m[3]);if(y<100)y+=2000;return normalize(y,m[2],m[1])}
  return '';
 }
 $('donorExcelTemplate').onclick=()=>{
