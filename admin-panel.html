@@ -138,19 +138,39 @@ function donorExcelDate(v){
 }
 $('donorExcelPreview').onclick=async()=>{
  const file=$('donorExcelFile').files[0];$('donorExcelStatus').textContent='';$('donorExcelImport').classList.add('hidden');donorExcelRows=[];
+ $('donorExcelPreviewBox').textContent='';
  if(!file){$('donorExcelStatus').textContent='कृपया आधी Excel/CSV फाईल निवडा.';return}
  try{
   if(!window.XLSX){await new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';x.onload=resolve;x.onerror=()=>reject(new Error('Excel reader लोड झाले नाही. इंटरनेट तपासा.'));document.head.appendChild(x)})}
-  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
-  if(!rows.length)throw new Error('पहिल्या Sheet मध्ये नोंदी सापडल्या नाहीत.');
-  const norm=x=>String(x??'').trim().toLocaleLowerCase('mr').replace(/[ _-]/g,'');
-  const find=(r,keys)=>Object.keys(r).find(k=>keys.includes(norm(k)));
-  donorExcelRows=rows.map(r=>{const nk=find(r,['name','donorname','मदतदाराचेनाव','मदतदार','नाव']),dk=find(r,['date','donationdate','देणगीचीतारीख','तारीख','दिनांक']),ak=find(r,['amount','donationamount','देणगीचीरक्कम','रक्कम']);return {name:String(nk?r[nk]:'').trim(),date:donorExcelDate(dk?r[dk]:''),amount:Number(String(ak?r[ak]:'').replace(/[,₹\s]/g,''))}}).filter(x=>x.name&&x.date&&Number.isFinite(x.amount)&&x.amount>0);
-  if(!donorExcelRows.length)throw new Error('योग्य नोंदी सापडल्या नाहीत. कॉलम: नाव, तारीख, रक्कम तपासा.');
+  const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+  const sheet=wb.Sheets[wb.SheetNames[0]];
+  const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,raw:true,defval:''});
+  if(!matrix.length)throw new Error('पहिल्या Sheet मध्ये नोंदी सापडल्या नाहीत.');
+  const norm=x=>String(x??'').trim().toLocaleLowerCase('mr').replace(/[\s_\-.,:;()\[\]{}₹रु.]/g,'');
+  const aliases={
+   name:['name','donorname','मदतदाराचेनाव','मदतदार','नाव','देणगीदाराचेनाव','देणगीदार'],
+   date:['date','donationdate','देणगीचीतारीख','तारीख','दिनांक','दिनांकदेणगी','देणगीदिनांक'],
+   amount:['amount','donationamount','देणगीचीरक्कम','रक्कम','देणगी','रक्कमरु','रक्कमरुपये','एकूणरक्कम']
+  };
+  const match=(cell,kind)=>{const h=norm(cell);return aliases[kind].some(a=>h===a||h.includes(a)&&a.length>=5)};
+  let headerIndex=-1,cols=null,best=0;
+  for(let i=0;i<Math.min(matrix.length,15);i++){
+   const row=matrix[i]||[], found={name:-1,date:-1,amount:-1};
+   for(let j=0;j<row.length;j++)for(const k of Object.keys(found))if(found[k]<0&&match(row[j],k))found[k]=j;
+   const score=Object.values(found).filter(v=>v>=0).length;
+   if(score>best){best=score;headerIndex=i;cols=found}
+   if(score===3)break;
+  }
+  if(best<3)throw new Error('नाव, तारीख आणि रक्कम हे तिन्ही कॉलम ओळखता आले नाहीत. पहिल्या 15 ओळींत शीर्षक असलेली Header Row ठेवा.');
+  const amountValue=v=>{const t=String(v??'').replace(/[₹,\s]/g,'').replace(/रु\.?/gi,'').trim();return t?Number(t):NaN};
+  const parsed=matrix.slice(headerIndex+1).map(row=>({name:String(row[cols.name]??'').trim(),date:donorExcelDate(row[cols.date]),amount:amountValue(row[cols.amount])}));
+  const nonEmpty=parsed.filter(x=>x.name||x.date||Number.isFinite(x.amount));
+  donorExcelRows=parsed.filter(x=>x.name&&x.date&&Number.isFinite(x.amount)&&x.amount>0);
+  if(!donorExcelRows.length)throw new Error('Header ओळ सापडली; पण वैध नोंदी नाहीत. तारीख DD/MM/YYYY किंवा YYYY-MM-DD आणि रक्कम 0 पेक्षा जास्त असावी. तपासलेल्या ओळी: '+nonEmpty.length);
   if(donorExcelRows.length>450)throw new Error('एका वेळी जास्तीत जास्त 450 नोंदी अपलोड करा.');
   const existing=await getDonors();const key=x=>String(x.name).trim().toLocaleLowerCase('mr')+'|'+x.date+'|'+Number(x.amount);
   const seen=new Set(existing.map(key));let fresh=0,dup=0;for(const x of donorExcelRows){const k=key(x);if(seen.has(k))dup++;else{fresh++;seen.add(k)}}
-  $('donorExcelPreviewBox').innerHTML='<div class="item">फाईलमधील योग्य नोंदी: <strong>'+donorExcelRows.length+'</strong><br>नवीन नोंदी: <strong>'+fresh+'</strong><br>अगदी समान नाव + तारीख + रक्कम असलेल्या Duplicate नोंदी: <strong>'+dup+'</strong><br><small>वेगळ्या महिन्यातील देणगी स्वतंत्र नोंद म्हणून जतन होईल.</small></div>';
+  $('donorExcelPreviewBox').innerHTML='<div class="item">Header ओळ: '+(headerIndex+1)+'<br>फाईलमधील वैध नोंदी: <strong>'+donorExcelRows.length+'</strong><br>नवीन नोंदी: <strong>'+fresh+'</strong><br>Duplicate नोंदी: <strong>'+dup+'</strong><br><small>वेगळ्या महिन्यातील देणगी स्वतंत्र नोंद म्हणून जतन होईल. रिकाम्या किंवा अपूर्ण ओळी वगळल्या आहेत.</small></div>';
   $('donorExcelImport').classList.toggle('hidden',fresh===0);$('donorExcelStatus').textContent=fresh?'Preview तपासा आणि मग जतन करा.':'जतन करण्यासाठी नवीन नोंद नाही.';
  }catch(e){$('donorExcelStatus').textContent='फाईल तपासता आली नाही: '+(e.message||e)}
 };
