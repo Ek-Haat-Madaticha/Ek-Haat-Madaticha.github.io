@@ -91,10 +91,10 @@ const moneyYears=[...new Set(moneyKeys.map(key=>key.slice(0,4)))].sort((a,b)=>b.
 moneyMonth.replaceChildren();const allMoneyMonths=document.createElement('option');allMoneyMonths.value='';allMoneyMonths.textContent='सर्व वर्षे / महिने';moneyMonth.append(allMoneyMonths);
 moneyYears.forEach(year=>{const yearOption=document.createElement('option');yearOption.value='year:'+year;yearOption.textContent='संपूर्ण वर्ष '+year;moneyMonth.append(yearOption);moneyKeys.filter(key=>key.startsWith(year+'-')).forEach(key=>{const option=document.createElement('option');option.value=key;option.textContent='　'+financeMonthLabel(key);moneyMonth.append(option)})});
 if(Array.from(moneyMonth.options).some(option=>option.value===priorMoneyMonth))moneyMonth.value=priorMoneyMonth;
-const visibleMoney=()=>{const selected=moneyMonth.value;if(!selected)return money;if(selected.startsWith('year:'))return money.filter(x=>String(x.date||'').startsWith(selected.slice(5)));return money.filter(x=>financeMonthKey(x.date)===selected)};
+const visibleMoney=()=>{const selected=moneyMonth.value;if(!selected)return money;if(selected.startsWith('year:')){const year=selected.slice(5);return money.filter(x=>financeMonthKey(x.date).startsWith(year+'-'))}return money.filter(x=>financeMonthKey(x.date)===selected)};
 const renderAnnualComparison=()=>{
-  const years=[...new Set(money.map(x=>financeMonthKey(x.date).slice(0,4)).filter(Boolean))].sort((a,b)=>b.localeCompare(a));
-  const totals=years.map(year=>{const rows=money.filter(x=>String(x.date||'').startsWith(year));return {year,income:rows.filter(x=>x.type==='donation').reduce((sum,x)=>sum+Number(x.amount||0),0),expense:rows.filter(x=>x.type==='expense').reduce((sum,x)=>sum+Number(x.amount||0),0)}});
+  const years=[...new Set(money.map(x=>financeMonthKey(x.date)).filter(Boolean).map(key=>key.slice(0,4)))].sort((a,b)=>b.localeCompare(a));
+  const totals=years.map(year=>{const rows=money.filter(x=>financeMonthKey(x.date).startsWith(year+'-'));return {year,income:rows.filter(x=>x.type==='donation').reduce((sum,x)=>sum+Number(x.amount||0),0),expense:rows.filter(x=>x.type==='expense').reduce((sum,x)=>sum+Number(x.amount||0),0)}});
   const max=Math.max(0,...totals.flatMap(x=>[x.income,x.expense]));
   const host=$('annualCompare');host.replaceChildren();
   if(!totals.length){host.textContent='तुलनेसाठी आर्थिक नोंदी उपलब्ध नाहीत.';return}
