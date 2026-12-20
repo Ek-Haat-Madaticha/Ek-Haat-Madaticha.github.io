@@ -199,7 +199,7 @@ async function loadReceiptSources(){
    return heading+'<div class="item" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div style="min-width:130px;flex:1"><strong>'+esc(name)+'</strong><br><span class="muted">'+esc(x.date||'')+' · ₹'+financeAmount(x.amount).toLocaleString('en-IN')+'</span>'+(r?'<br><small>'+esc(r.receiptNumber||'पावती तयार')+'</small>':'')+'</div>'+payment+action+'</div>';
   }).join('');
   list.querySelectorAll('[data-generate-receipt]').forEach(b=>b.onclick=()=>{const mode=b.closest('.item')?.querySelector('[data-payment-mode]')?.value;generateDonationReceipt(b.dataset.generateReceipt,b,donations,byEntry,mode)});
-  list.querySelectorAll('[data-print-receipt]').forEach(b=>b.onclick=async()=>{const r=receipts.find(x=>x.id===b.dataset.printReceipt);if(!r)return;const mode=b.closest('.item')?.querySelector('[data-payment-mode]')?.value;if(!mode){$('receiptStatus').textContent='कृपया पेमेंट पद्धत Cash किंवा UPI निवडा.';return}try{await fb.updateDoc(fb.doc(db,'receipts',r.id),{mode});r.mode=mode;openReceiptPrint(r,r.receiptNumber)}catch(e){$('receiptStatus').textContent='पेमेंट पद्धत जतन झाली नाही: '+(e.code||e.message||'')}}});
+  list.querySelectorAll('[data-print-receipt]').forEach(b=>b.onclick=async()=>{const r=receipts.find(x=>x.id===b.dataset.printReceipt);if(!r)return;const mode=b.closest('.item')?.querySelector('[data-payment-mode]')?.value;if(!mode){$('receiptStatus').textContent='कृपया पेमेंट पद्धत Cash किंवा UPI निवडा.';return}try{await fb.updateDoc(fb.doc(db,'receipts',r.id),{mode});r.mode=mode;openReceiptPrint(r,r.receiptNumber)}catch(e){$('receiptStatus').textContent='पेमेंट पद्धत जतन झाली नाही: '+(e.code||e.message||'' )}});
  }
  filter.onchange=render;render();
 }
